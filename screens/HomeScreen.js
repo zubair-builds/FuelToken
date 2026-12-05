@@ -1,13 +1,15 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { sendTokSMS } from '../utils/sms';
 
 export default function HomeScreen({ navigation }) {
   const [nextDate, setNextDate] = useState('Not set');
   const [status, setStatus] = useState('Pending');
   const [autoSend, setAutoSend] = useState(false);
   const [reminder, setReminder] = useState(true);
+  const [vehicleType, setVehicleType] = useState('Bike');
 
   const loadData = async () => {
     const data = await AsyncStorage.getItem('schedule');
@@ -17,6 +19,7 @@ export default function HomeScreen({ navigation }) {
       setStatus(parsed.status || 'Pending');
       setAutoSend(!!parsed.autoSend);
       setReminder(parsed.reminder !== false);
+      setVehicleType(parsed.vehicleType || 'Bike');
     }
   };
 
@@ -33,29 +36,60 @@ export default function HomeScreen({ navigation }) {
     await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
   };
 
+  const addToHistory = async (entry) => {
+    const current = (await AsyncStorage.getItem('history')) || '[]';
+    const list = JSON.parse(current);
+    list.unshift(entry);
+    await AsyncStorage.setItem('history', JSON.stringify(list.slice(0, 50)));
+  };
+
+  const handleSendNow = async () => {
+    const success = await sendTokSMS();
+    if (success) {
+      await addToHistory({
+        date: new Date().toLocaleString(),
+        status: 'Sent',
+        detail: 'Manual send',
+      });
+      const current = (await AsyncStorage.getItem('schedule')) || '{}';
+      const parsed = JSON.parse(current);
+      parsed.status = 'Sent';
+      await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
+      setStatus('Sent');
+      Alert.alert('Sent', 'TOK SMS sent successfully');
+    }
+  };
+
   const markAsSent = async () => {
+    await addToHistory({
+      date: new Date().toLocaleString(),
+      status: 'Sent',
+      detail: 'Marked manually',
+    });
     const current = (await AsyncStorage.getItem('schedule')) || '{}';
     const parsed = JSON.parse(current);
     parsed.status = 'Sent';
-    parsed.lastSentAt = new Date().toISOString();
     await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
     setStatus('Sent');
-    Alert.alert('Marked as Sent', 'Status updated. Next cycle will be scheduled.');
   };
 
   const markAsFailed = async () => {
+    await addToHistory({
+      date: new Date().toLocaleString(),
+      status: 'Failed',
+      detail: 'Marked manually',
+    });
     const current = (await AsyncStorage.getItem('schedule')) || '{}';
     const parsed = JSON.parse(current);
     parsed.status = 'Failed';
     await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
     setStatus('Failed');
-    Alert.alert('Marked as Failed', 'Please update the date or try again.');
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.label}>Next TOK</Text>
+        <Text style={styles.label}>Next TOK ({vehicleType})</Text>
         <Text style={styles.date}>{nextDate}</Text>
         <View
           style={[
@@ -94,11 +128,17 @@ export default function HomeScreen({ navigation }) {
       <TouchableOpacity style={styles.btnSecondary} onPress={() => navigation.navigate('EditDate')}>
         <Text style={styles.btnText}>Edit Date</Text>
       </TouchableOpacity>
+      <TouchableOpacity style={styles.btn} onPress={handleSendNow}>
+        <Text style={styles.btnText}>Send Now</Text>
+      </TouchableOpacity>
       <TouchableOpacity style={styles.btnSecondary} onPress={markAsSent}>
         <Text style={styles.btnText}>Mark as Sent</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btnSecondary} onPress={markAsFailed}>
         <Text style={styles.btnText}>Mark as Failed</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.btnSecondary} onPress={() => navigation.navigate('History')}>
+        <Text style={styles.btnText}>View History</Text>
       </TouchableOpacity>
     </View>
   );

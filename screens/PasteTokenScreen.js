@@ -6,6 +6,7 @@ import { scheduleReminder, requestNotificationPermission } from '../utils/notifi
 
 export default function PasteTokenScreen({ navigation }) {
   const [sms, setSms] = useState('');
+  const [vehicleType, setVehicleType] = useState('Bike');
 
   const parseAndSchedule = async () => {
     if (!sms.trim()) {
@@ -22,12 +23,16 @@ export default function PasteTokenScreen({ navigation }) {
     const nextDateObj = calculateNextScheduleDate(parsed);
     const nextDateLabel = formatScheduleDate(nextDateObj);
 
+    const intervalDays = vehicleType === 'Car' ? 10 : 7;
+
     const schedule = {
       nextDate: nextDateLabel,
       nextDateISO: nextDateObj ? nextDateObj.toISOString() : null,
       status: 'Pending',
       rawSms: sms,
       parsed,
+      vehicleType,
+      intervalDays,
       autoSend: true,
       reminder: true,
       updatedAt: new Date().toISOString(),
@@ -42,7 +47,7 @@ export default function PasteTokenScreen({ navigation }) {
 
     Alert.alert(
       'Scheduled',
-      `Next TOK set for ${nextDateLabel}\nToken: ${parsed.token || 'N/A'}\nVehicle: ${parsed.vehicle || 'N/A'}`
+      `Next TOK set for ${nextDateLabel}\nVehicle: ${vehicleType} (${intervalDays} days)\nToken: ${parsed.token || 'N/A'}`
     );
     navigation.goBack();
   };
@@ -50,9 +55,23 @@ export default function PasteTokenScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Paste your 9771 token message</Text>
-      <Text style={styles.helper}>
-        App will read the expiry time and schedule next TOK automatically
-      </Text>
+      <Text style={styles.helper}>Select vehicle type then paste the SMS</Text>
+
+      <View style={styles.vehicleRow}>
+        <TouchableOpacity
+          style={[styles.vehicleBtn, vehicleType === 'Bike' && styles.vehicleBtnActive]}
+          onPress={() => setVehicleType('Bike')}
+        >
+          <Text style={styles.vehicleText}>Bike / Rickshaw (7 days)</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.vehicleBtn, vehicleType === 'Car' && styles.vehicleBtnActive]}
+          onPress={() => setVehicleType('Car')}
+        >
+          <Text style={styles.vehicleText}>Car ≤800cc (10 days)</Text>
+        </TouchableOpacity>
+      </View>
+
       <TextInput
         style={styles.input}
         multiline
@@ -71,11 +90,22 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: '#F8F9FA' },
   title: { fontSize: 20, fontWeight: 'bold', marginBottom: 8 },
   helper: { color: '#6B7280', marginBottom: 16 },
+  vehicleRow: { marginBottom: 16 },
+  vehicleBtn: {
+    backgroundColor: 'white',
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  vehicleBtnActive: { borderColor: '#0D7A4F', backgroundColor: '#ECFDF5' },
+  vehicleText: { fontWeight: '500' },
   input: {
     backgroundColor: 'white',
     borderRadius: 12,
     padding: 16,
-    height: 180,
+    height: 160,
     textAlignVertical: 'top',
     marginBottom: 20,
   },
