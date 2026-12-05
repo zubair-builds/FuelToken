@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { parseTokenSMS, calculateNextSchedule } from '../utils/parser';
+import { parseTokenSMS, calculateNextScheduleDate, formatScheduleDate } from '../utils/parser';
 import { scheduleReminder, requestNotificationPermission } from '../utils/notifications';
 
 export default function PasteTokenScreen({ navigation }) {
@@ -19,10 +19,12 @@ export default function PasteTokenScreen({ navigation }) {
       return;
     }
 
-    const nextDate = calculateNextSchedule(parsed);
+    const nextDateObj = calculateNextScheduleDate(parsed);
+    const nextDateLabel = formatScheduleDate(nextDateObj);
 
     const schedule = {
-      nextDate,
+      nextDate: nextDateLabel,
+      nextDateISO: nextDateObj ? nextDateObj.toISOString() : null,
       status: 'Pending',
       rawSms: sms,
       parsed,
@@ -33,15 +35,14 @@ export default function PasteTokenScreen({ navigation }) {
 
     await AsyncStorage.setItem('schedule', JSON.stringify(schedule));
 
-    // Request notification permission and schedule reminder
     const granted = await requestNotificationPermission();
-    if (granted) {
-      await scheduleReminder(nextDate);
+    if (granted && nextDateObj) {
+      await scheduleReminder(nextDateObj);
     }
 
     Alert.alert(
       'Scheduled',
-      `Next TOK set for ${nextDate}\nToken: ${parsed.token || 'N/A'}\nVehicle: ${parsed.vehicle || 'N/A'}`
+      `Next TOK set for ${nextDateLabel}\nToken: ${parsed.token || 'N/A'}\nVehicle: ${parsed.vehicle || 'N/A'}`
     );
     navigation.goBack();
   };

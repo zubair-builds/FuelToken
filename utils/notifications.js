@@ -1,5 +1,4 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -14,16 +13,28 @@ export async function requestNotificationPermission() {
   return status === 'granted';
 }
 
-export async function scheduleReminder(nextDateLabel, title = 'Next TOK Available') {
-  // For MVP we schedule a test notification in 10 seconds
-  // In production, parse nextDateLabel into a real Date and use that
+export async function scheduleReminder(date, title = 'Next TOK Available') {
+  if (!date || !(date instanceof Date)) {
+    // Fallback: schedule in 15 seconds for testing
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title,
+        body: 'Your next fuel token is available. Time to send TOK to 9771.',
+        data: { type: 'tok_reminder' },
+      },
+      trigger: { seconds: 15 },
+    });
+    return;
+  }
+
+  // Schedule real notification at the calculated time
   await Notifications.scheduleNotificationAsync({
     content: {
       title,
-      body: `Your next fuel token is available. Time to send TOK to 9771.`,
+      body: 'Your next fuel token is available. Time to send TOK to 9771.',
       data: { type: 'tok_reminder' },
     },
-    trigger: { seconds: 10 },
+    trigger: date,
   });
 }
 
