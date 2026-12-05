@@ -4,18 +4,17 @@ React Native (Expo) MVP for auto-scheduling, auto-sending, and auto-reminding th
 
 ## Features (Phase 1)
 - Onboarding screen
-- Bilingual UI text (English + Urdu) with language switcher
-- Paste 9771 token SMS → auto-detect expiry (Urdu SMS parser)
+- Bilingual UI (English + Urdu) with language switcher
+- Improved SMS parser (handles more message variations)
 - Vehicle type selection (Bike = 7 days, Car = 10 days)
 - Auto-schedule next TOK (expiry + 1 min)
-- Optional Auto-Send + Reminder (both can be on)
+- Optional Auto-Send + Reminder
 - One-tap SMS send via expo-sms
 - Local notification reminder
-- Status tracking (Pending / Sent / Failed)
-- History log
+- Status tracking + History
 - Edit date anytime
-- Better error handling
-- Local storage only (AsyncStorage)
+- Privacy note included
+- Play Store description ready
 
 ## Setup
 ```bash
@@ -23,7 +22,11 @@ npm install
 npx expo start
 ```
 
+## Testing
+- SMS and notifications work best on a real Android device
+- Grant notification permission when prompted
+
 ## Notes
-- Auto-send currently opens the SMS composer (true background send needs extra native work)
-- Reminder mode works with notifications only
+- Auto-send currently opens the SMS composer (full background send needs extra native work)
 - This is an independent utility app, not affiliated with any government body
+- See PRIVACY.md and PLAYSTORE.md

@@ -1,20 +1,26 @@
 /**
- * Parses 9771 token SMS to extract expiry date/time.
- * Example: آپ ٹوکن نمبر 9475396189 سے سواری نمبر LEP-11A-6643 کے لیے 500 روپے کا فیول ریلیف حاصل کر سکتے ہیں۔ یہ ٹوکن ‎19:05 05-Dec‏ تک قابلِ استعمال ہے۔
+ * More robust parser for 9771 token SMS.
+ * Handles variations in spacing, date formats, and Urdu text.
  */
 export function parseTokenSMS(sms) {
-  if (!sms) return null;
+  if (!sms || typeof sms !== 'string') return null;
 
-  const timeMatch = sms.match(/(\d{1,2}:\d{2})/);
+  const clean = sms.replace(/\s+/g, ' ').trim();
+
+  // Time (HH:MM or H:MM)
+  const timeMatch = clean.match(/(\d{1,2}:\d{2})/);
   const time = timeMatch ? timeMatch[1] : null;
 
-  const dateMatch = sms.match(/(\d{1,2}-[A-Za-z]{3,9})/);
-  const dateStr = dateMatch ? dateMatch[1] : null;
+  // Date patterns: 05-Dec, 5-Dec, 05 Dec, 5 December, etc.
+  const dateMatch = clean.match(/(\d{1,2}[\s-]+[A-Za-z]{3,9})/);
+  const dateStr = dateMatch ? dateMatch[1].replace(/\s+/g, '-') : null;
 
-  const tokenMatch = sms.match(/ٹوکن نمبر\s*(\d+)/);
+  // Token number
+  const tokenMatch = clean.match(/ٹوکن\s*نمبر\s*[:\s]*(\d+)/i) || clean.match(/token\s*(?:number)?\s*[:\s]*(\d+)/i);
   const token = tokenMatch ? tokenMatch[1] : null;
 
-  const vehicleMatch = sms.match(/سواری نمبر\s*([A-Z0-9-]+)/i);
+  // Vehicle number
+  const vehicleMatch = clean.match(/سواری\s*نمبر\s*[:\s]*([A-Z0-9-]+)/i) || clean.match(/vehicle\s*(?:number)?\s*[:\s]*([A-Z0-9-]+)/i);
   const vehicle = vehicleMatch ? vehicleMatch[1] : null;
 
   if (!time || !dateStr) return null;
@@ -28,36 +34,33 @@ export function parseTokenSMS(sms) {
   };
 }
 
-/**
- * Build a real Date object from parsed expiry and add 1 minute.
- * Falls back to a simple string if parsing fails.
- */
 export function calculateNextScheduleDate(parsed) {
   if (!parsed || !parsed.expiryDate || !parsed.expiryTime) return null;
 
   try {
-    // Example: "05-Dec" + "19:05"
-    const [day, monthStr] = parsed.expiryDate.split('-');
+    const parts = parsed.expiryDate.split(/[-\s]+/);
+    const day = parseInt(parts[0], 10);
+    const monthStr = parts[1] || '';
+
     const [hours, minutes] = parsed.expiryTime.split(':').map(Number);
 
     const monthMap = {
-      Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+      jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11,
+      january: 0, february: 1, march: 2, april: 3, june: 5,
+      july: 6, august: 7, september: 8, october: 9, november: 10, december: 11,
     };
-    const month = monthMap[monthStr] ?? 0;
+    const month = monthMap[monthStr.toLowerCase()] ?? 0;
 
     const now = new Date();
     let year = now.getFullYear();
-    const expiry = new Date(year, month, Number(day), hours, minutes);
+    const expiry = new Date(year, month, day, hours, minutes);
 
-    // If the date has already passed this year, assume next year
     if (expiry < now) {
       expiry.setFullYear(year + 1);
     }
 
-    // Add 1 minute
     expiry.setMinutes(expiry.getMinutes() + 1);
-
     return expiry;
   } catch (e) {
     return null;
@@ -65,7 +68,7 @@ export function calculateNextScheduleDate(parsed) {
 }
 
 export function formatScheduleDate(date) {
-  if (!date) return 'Not set';
+  if (!date || !(date instanceof Date) || isNaN(date)) return 'Not set';
   return date.toLocaleString('en-PK', {
     day: 'numeric',
     month: 'short',
