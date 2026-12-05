@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
 
 export default function HomeScreen({ navigation }) {
   const [nextDate, setNextDate] = useState('Not set');
@@ -8,26 +9,47 @@ export default function HomeScreen({ navigation }) {
   const [autoSend, setAutoSend] = useState(false);
   const [reminder, setReminder] = useState(true);
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     const data = await AsyncStorage.getItem('schedule');
     if (data) {
       const parsed = JSON.parse(data);
       setNextDate(parsed.nextDate || 'Not set');
       setStatus(parsed.status || 'Pending');
-      setAutoSend(parsed.autoSend || false);
+      setAutoSend(!!parsed.autoSend);
       setReminder(parsed.reminder !== false);
     }
   };
 
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
+
   const saveSettings = async (key, value) => {
-    const current = await AsyncStorage.getItem('schedule') || '{}';
+    const current = (await AsyncStorage.getItem('schedule')) || '{}';
     const parsed = JSON.parse(current);
     parsed[key] = value;
     await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
+  };
+
+  const markAsSent = async () => {
+    const current = (await AsyncStorage.getItem('schedule')) || '{}';
+    const parsed = JSON.parse(current);
+    parsed.status = 'Sent';
+    parsed.lastSentAt = new Date().toISOString();
+    await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
+    setStatus('Sent');
+    Alert.alert('Marked as Sent', 'Status updated. Next cycle will be scheduled.');
+  };
+
+  const markAsFailed = async () => {
+    const current = (await AsyncStorage.getItem('schedule')) || '{}';
+    const parsed = JSON.parse(current);
+    parsed.status = 'Failed';
+    await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
+    setStatus('Failed');
+    Alert.alert('Marked as Failed', 'Please update the date or try again.');
   };
 
   return (
@@ -35,18 +57,35 @@ export default function HomeScreen({ navigation }) {
       <View style={styles.card}>
         <Text style={styles.label}>Next TOK</Text>
         <Text style={styles.date}>{nextDate}</Text>
-        <View style={[styles.badge, status === 'Sent' ? styles.success : status === 'Failed' ? styles.fail : styles.pending]}>
+        <View
+          style={[
+            styles.badge,
+            status === 'Sent' ? styles.success : status === 'Failed' ? styles.fail : styles.pending,
+          ]}
+        >
           <Text style={styles.badgeText}>{status}</Text>
         </View>
       </View>
 
       <View style={styles.toggleRow}>
         <Text>Auto-Send</Text>
-        <Switch value={autoSend} onValueChange={v => { setAutoSend(v); saveSettings('autoSend', v); }} />
+        <Switch
+          value={autoSend}
+          onValueChange={(v) => {
+            setAutoSend(v);
+            saveSettings('autoSend', v);
+          }}
+        />
       </View>
       <View style={styles.toggleRow}>
         <Text>Reminder</Text>
-        <Switch value={reminder} onValueChange={v => { setReminder(v); saveSettings('reminder', v); }} />
+        <Switch
+          value={reminder}
+          onValueChange={(v) => {
+            setReminder(v);
+            saveSettings('reminder', v);
+          }}
+        />
       </View>
 
       <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('PasteToken')}>
@@ -55,8 +94,11 @@ export default function HomeScreen({ navigation }) {
       <TouchableOpacity style={styles.btnSecondary} onPress={() => navigation.navigate('EditDate')}>
         <Text style={styles.btnText}>Edit Date</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={styles.btnSecondary} onPress={() => Alert.alert('Send Now', 'Manual send will be implemented next')}>
-        <Text style={styles.btnText}>Send Now</Text>
+      <TouchableOpacity style={styles.btnSecondary} onPress={markAsSent}>
+        <Text style={styles.btnText}>Mark as Sent</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.btnSecondary} onPress={markAsFailed}>
+        <Text style={styles.btnText}>Mark as Failed</Text>
       </TouchableOpacity>
     </View>
   );
@@ -64,7 +106,13 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: '#F8F9FA' },
-  card: { backgroundColor: 'white', padding: 24, borderRadius: 16, marginBottom: 24, alignItems: 'center' },
+  card: {
+    backgroundColor: 'white',
+    padding: 24,
+    borderRadius: 16,
+    marginBottom: 24,
+    alignItems: 'center',
+  },
   label: { fontSize: 16, color: '#6B7280' },
   date: { fontSize: 28, fontWeight: 'bold', marginVertical: 8, color: '#0D7A4F' },
   badge: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 20, marginTop: 8 },
@@ -72,8 +120,28 @@ const styles = StyleSheet.create({
   success: { backgroundColor: '#D1FAE5' },
   fail: { backgroundColor: '#FEE2E2' },
   badgeText: { fontWeight: '600' },
-  toggleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, backgroundColor: 'white', padding: 16, borderRadius: 12 },
-  btn: { backgroundColor: '#0D7A4F', padding: 16, borderRadius: 12, alignItems: 'center', marginBottom: 12 },
-  btnSecondary: { backgroundColor: '#E5E7EB', padding: 16, borderRadius: 12, alignItems: 'center', marginBottom: 12 },
+  toggleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    backgroundColor: 'white',
+    padding: 16,
+    borderRadius: 12,
+  },
+  btn: {
+    backgroundColor: '#0D7A4F',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  btnSecondary: {
+    backgroundColor: '#E5E7EB',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   btnText: { color: 'white', fontWeight: '600', fontSize: 16 },
 });
