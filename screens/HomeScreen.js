@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert } from 'react-n
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { sendTokSMS } from '../utils/sms';
-import { t } from '../utils/i18n';
+import { t, loadLanguage, setLanguage, getLanguage } from '../utils/i18n';
 
 export default function HomeScreen({ navigation }) {
   const [nextDate, setNextDate] = useState('Not set');
@@ -11,9 +11,12 @@ export default function HomeScreen({ navigation }) {
   const [autoSend, setAutoSend] = useState(false);
   const [reminder, setReminder] = useState(true);
   const [vehicleType, setVehicleType] = useState('Bike');
+  const [lang, setLang] = useState('en');
 
   const loadData = async () => {
     try {
+      await loadLanguage();
+      setLang(getLanguage());
       const data = await AsyncStorage.getItem('schedule');
       if (data) {
         const parsed = JSON.parse(data);
@@ -33,6 +36,12 @@ export default function HomeScreen({ navigation }) {
       loadData();
     }, [])
   );
+
+  const toggleLanguage = async () => {
+    const newLang = getLanguage() === 'en' ? 'ur' : 'en';
+    await setLanguage(newLang);
+    setLang(newLang);
+  };
 
   const saveSettings = async (key, value) => {
     try {
@@ -101,6 +110,13 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>{t('appName')}</Text>
+        <TouchableOpacity onPress={toggleLanguage}>
+          <Text style={styles.langBtn}>{lang === 'en' ? 'Urdu' : 'English'}</Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.card}>
         <Text style={styles.label}>{t('nextTok')} ({vehicleType})</Text>
         <Text style={styles.date}>{nextDate}</Text>
@@ -159,6 +175,9 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20, backgroundColor: '#F8F9FA' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  headerTitle: { fontSize: 22, fontWeight: 'bold', color: '#0D7A4F' },
+  langBtn: { color: '#0D7A4F', fontWeight: '600' },
   card: {
     backgroundColor: 'white',
     padding: 24,

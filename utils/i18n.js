@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 export const translations = {
   en: {
     appName: 'FuelToken',
@@ -25,6 +27,7 @@ export const translations = {
     sent: 'Sent',
     failed: 'Failed',
     pending: 'Pending',
+    language: 'Language',
   },
   ur: {
     appName: 'فیول ٹوکن',
@@ -52,9 +55,29 @@ export const translations = {
     sent: 'بھیج دیا گیا',
     failed: 'ناکام',
     pending: 'زیر التوا',
+    language: 'زبان',
   },
 };
 
-export function t(key, lang = 'en') {
-  return translations[lang]?.[key] || translations.en[key] || key;
+let currentLang = 'en';
+
+export async function loadLanguage() {
+  const saved = await AsyncStorage.getItem('language');
+  if (saved === 'ur' || saved === 'en') {
+    currentLang = saved;
+  }
+  return currentLang;
+}
+
+export async function setLanguage(lang) {
+  currentLang = lang;
+  await AsyncStorage.setItem('language', lang);
+}
+
+export function getLanguage() {
+  return currentLang;
+}
+
+export function t(key) {
+  return translations[currentLang]?.[key] || translations.en[key] || key;
 }
