@@ -2,7 +2,8 @@ import * as Notifications from 'expo-notifications';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
@@ -22,7 +23,7 @@ export async function scheduleReminder(date, title = 'Next TOK Available') {
         body: 'Your next fuel token is available. Time to send TOK to 9771.',
         data: { type: 'tok_reminder' },
       },
-      trigger: { seconds: 15 },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 15 },
     });
     return;
   }
@@ -34,7 +35,7 @@ export async function scheduleReminder(date, title = 'Next TOK Available') {
       body: 'Your next fuel token is available. Time to send TOK to 9771.',
       data: { type: 'tok_reminder' },
     },
-    trigger: date,
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
   });
 }
 
