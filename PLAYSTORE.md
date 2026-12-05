@@ -4,7 +4,7 @@
 Fuel Subsidy SMS
 
 ## Short Description (max 80 characters)
-Auto schedule & send next 9771 TOK SMS. Never miss fuel subsidy.
+Auto schedule & remind next 9771 TOK SMS. Never miss fuel subsidy.
 
 ## Full Description
 Tired of calculating when to send your next TOK SMS for the fuel subsidy?
@@ -17,7 +17,8 @@ Paste your last 9771 token message once. The app reads the expiry time and autom
 
 Features:
 • Auto-schedule next TOK (1 minute after current token expires)
-• Optional Auto-Send and Reminder (both can be on)
+• Optional Reminder notifications
+• One-tap SMS send (opens your messaging app)
 • Vehicle type support (Bike/Rickshaw = 7 days, Car = 10 days)
 • Success and fail tracking
 • History log
@@ -34,6 +35,3 @@ How it works:
 No more manual calculations. No more missed tokens.
 
 Note: This is an independent utility app. It is not affiliated with any government department. The 9771 shortcode and fuel subsidy scheme are managed by official authorities.
-
-## Keywords (for reference)
-9771, fuel subsidy, TOK SMS, auto schedule, auto send, petrol token, diesel, reminder, Pakistan, fuel relief

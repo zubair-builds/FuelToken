@@ -18,11 +18,12 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.zubair.fuelsubsidysms",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0D7A4F"
       },
-      "permissions": ["SEND_SMS", "SCHEDULE_EXACT_ALARM"]
+      "permissions": []
     }
   }
 }
