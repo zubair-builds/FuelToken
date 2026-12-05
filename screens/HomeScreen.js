@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert } from 'react-n
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { sendTokSMS } from '../utils/sms';
+import { sendTokInBackground } from '../utils/smsNative';
 import { t, loadLanguage, setLanguage, getLanguage } from '../utils/i18n';
 
 export default function HomeScreen({ navigation }) {
@@ -66,12 +67,19 @@ export default function HomeScreen({ navigation }) {
   };
 
   const handleSendNow = async () => {
-    const success = await sendTokSMS();
+    let success = false;
+    if (autoSend) {
+      success = await sendTokInBackground();
+    }
+    if (!success) {
+      success = await sendTokSMS(); // fallback to composer
+    }
+
     if (success) {
       await addToHistory({
         date: new Date().toLocaleString(),
         status: 'Sent',
-        detail: 'Manual send',
+        detail: autoSend ? 'Background send' : 'Manual send',
       });
       const current = (await AsyncStorage.getItem('schedule')) || '{}';
       const parsed = JSON.parse(current);
