@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "FuelToken",
+    "slug": "fueltoken",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D7A4F"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0D7A4F"
+      },
+      "permissions": ["SEND_SMS", "SCHEDULE_EXACT_ALARM"]
+    }
+  }
+}
