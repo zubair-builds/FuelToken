@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "FuelToken",
-    "slug": "fueltoken",
+    "name": "Fuel Subsidy SMS",
+    "slug": "fuel-subsidy-sms",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const translations = {
   en: {
-    appName: 'FuelToken',
+    appName: 'Fuel Subsidy SMS',
     nextTok: 'Next TOK',
     pasteNew: 'Paste New Token',
     editDate: 'Edit Date',
@@ -17,7 +17,7 @@ export const translations = {
     scheduleBtn: 'Schedule Next TOK',
     bike: 'Bike / Rickshaw (7 days)',
     car: 'Car ≤800cc (10 days)',
-    onboardingTitle: 'Welcome to FuelToken',
+    onboardingTitle: 'Welcome to Fuel Subsidy SMS',
     onboardingBody: 'Paste your last 9771 token SMS once. The app will auto-schedule the next TOK for you.',
     getStarted: 'Get Started',
     historyEmpty: 'No history yet',
@@ -30,7 +30,7 @@ export const translations = {
     language: 'Language',
   },
   ur: {
-    appName: 'فیول ٹوکن',
+    appName: 'فیول سبسڈی SMS',
     nextTok: 'اگلا TOK',
     pasteNew: 'نیا ٹوکن پیسٹ کریں',
     editDate: 'تاریخ تبدیل کریں',
@@ -45,7 +45,7 @@ export const translations = {
     scheduleBtn: 'اگلا TOK شیڈول کریں',
     bike: 'بائیک / رکشا (7 دن)',
     car: 'کار ≤800cc (10 دن)',
-    onboardingTitle: 'فیول ٹوکن میں خوش آمدید',
+    onboardingTitle: 'فیول سبسڈی SMS میں خوش آمدید',
     onboardingBody: 'اپنا آخری 9771 ٹوکن میسج ایک بار پیسٹ کریں۔ ایپ اگلا TOK خود شیڈول کر دے گی۔',
     getStarted: 'شروع کریں',
     historyEmpty: 'ابھی کوئی ہسٹری نہیں',

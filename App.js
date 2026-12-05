@@ -26,7 +26,7 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator initialRouteName={initialRoute}>
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'FuelToken' }} />
+        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Fuel Subsidy SMS' }} />
         <Stack.Screen name="PasteToken" component={PasteTokenScreen} options={{ title: 'Paste Token' }} />
         <Stack.Screen name="EditDate" component={EditDateScreen} options={{ title: 'Edit Schedule' }} />
         <Stack.Screen name="History" component={HistoryScreen} options={{ title: 'History' }} />
