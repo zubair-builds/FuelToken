@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch, Alert } from 'react-n
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { sendTokSMS } from '../utils/sms';
+import { t } from '../utils/i18n';
 
 export default function HomeScreen({ navigation }) {
   const [nextDate, setNextDate] = useState('Not set');
@@ -12,14 +13,18 @@ export default function HomeScreen({ navigation }) {
   const [vehicleType, setVehicleType] = useState('Bike');
 
   const loadData = async () => {
-    const data = await AsyncStorage.getItem('schedule');
-    if (data) {
-      const parsed = JSON.parse(data);
-      setNextDate(parsed.nextDate || 'Not set');
-      setStatus(parsed.status || 'Pending');
-      setAutoSend(!!parsed.autoSend);
-      setReminder(parsed.reminder !== false);
-      setVehicleType(parsed.vehicleType || 'Bike');
+    try {
+      const data = await AsyncStorage.getItem('schedule');
+      if (data) {
+        const parsed = JSON.parse(data);
+        setNextDate(parsed.nextDate || 'Not set');
+        setStatus(parsed.status || 'Pending');
+        setAutoSend(!!parsed.autoSend);
+        setReminder(parsed.reminder !== false);
+        setVehicleType(parsed.vehicleType || 'Bike');
+      }
+    } catch (e) {
+      console.warn('Failed to load schedule', e);
     }
   };
 
@@ -30,17 +35,25 @@ export default function HomeScreen({ navigation }) {
   );
 
   const saveSettings = async (key, value) => {
-    const current = (await AsyncStorage.getItem('schedule')) || '{}';
-    const parsed = JSON.parse(current);
-    parsed[key] = value;
-    await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
+    try {
+      const current = (await AsyncStorage.getItem('schedule')) || '{}';
+      const parsed = JSON.parse(current);
+      parsed[key] = value;
+      await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
+    } catch (e) {
+      Alert.alert('Error', 'Could not save settings');
+    }
   };
 
   const addToHistory = async (entry) => {
-    const current = (await AsyncStorage.getItem('history')) || '[]';
-    const list = JSON.parse(current);
-    list.unshift(entry);
-    await AsyncStorage.setItem('history', JSON.stringify(list.slice(0, 50)));
+    try {
+      const current = (await AsyncStorage.getItem('history')) || '[]';
+      const list = JSON.parse(current);
+      list.unshift(entry);
+      await AsyncStorage.setItem('history', JSON.stringify(list.slice(0, 50)));
+    } catch (e) {
+      console.warn('History save failed', e);
+    }
   };
 
   const handleSendNow = async () => {
@@ -56,7 +69,7 @@ export default function HomeScreen({ navigation }) {
       parsed.status = 'Sent';
       await AsyncStorage.setItem('schedule', JSON.stringify(parsed));
       setStatus('Sent');
-      Alert.alert('Sent', 'TOK SMS sent successfully');
+      Alert.alert(t('sent'), 'TOK SMS sent successfully');
     }
   };
 
@@ -89,7 +102,7 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.label}>Next TOK ({vehicleType})</Text>
+        <Text style={styles.label}>{t('nextTok')} ({vehicleType})</Text>
         <Text style={styles.date}>{nextDate}</Text>
         <View
           style={[
@@ -102,7 +115,7 @@ export default function HomeScreen({ navigation }) {
       </View>
 
       <View style={styles.toggleRow}>
-        <Text>Auto-Send</Text>
+        <Text>{t('autoSend')}</Text>
         <Switch
           value={autoSend}
           onValueChange={(v) => {
@@ -112,7 +125,7 @@ export default function HomeScreen({ navigation }) {
         />
       </View>
       <View style={styles.toggleRow}>
-        <Text>Reminder</Text>
+        <Text>{t('reminder')}</Text>
         <Switch
           value={reminder}
           onValueChange={(v) => {
@@ -123,22 +136,22 @@ export default function HomeScreen({ navigation }) {
       </View>
 
       <TouchableOpacity style={styles.btn} onPress={() => navigation.navigate('PasteToken')}>
-        <Text style={styles.btnText}>Paste New Token</Text>
+        <Text style={styles.btnText}>{t('pasteNew')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btnSecondary} onPress={() => navigation.navigate('EditDate')}>
-        <Text style={styles.btnText}>Edit Date</Text>
+        <Text style={styles.btnText}>{t('editDate')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btn} onPress={handleSendNow}>
-        <Text style={styles.btnText}>Send Now</Text>
+        <Text style={styles.btnText}>{t('sendNow')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btnSecondary} onPress={markAsSent}>
-        <Text style={styles.btnText}>Mark as Sent</Text>
+        <Text style={styles.btnText}>{t('markSent')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btnSecondary} onPress={markAsFailed}>
-        <Text style={styles.btnText}>Mark as Failed</Text>
+        <Text style={styles.btnText}>{t('markFailed')}</Text>
       </TouchableOpacity>
       <TouchableOpacity style={styles.btnSecondary} onPress={() => navigation.navigate('History')}>
-        <Text style={styles.btnText}>View History</Text>
+        <Text style={styles.btnText}>{t('history')}</Text>
       </TouchableOpacity>
     </View>
   );

@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'reac
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { parseTokenSMS, calculateNextScheduleDate, formatScheduleDate } from '../utils/parser';
 import { scheduleReminder, requestNotificationPermission } from '../utils/notifications';
+import { t } from '../utils/i18n';
 
 export default function PasteTokenScreen({ navigation }) {
   const [sms, setSms] = useState('');
@@ -10,13 +11,13 @@ export default function PasteTokenScreen({ navigation }) {
 
   const parseAndSchedule = async () => {
     if (!sms.trim()) {
-      Alert.alert('Error', 'Please paste the token message');
+      Alert.alert('Error', t('errorPaste'));
       return;
     }
 
     const parsed = parseTokenSMS(sms);
     if (!parsed) {
-      Alert.alert('Could not read expiry', 'Please check the message format and try again.');
+      Alert.alert('Error', t('errorParse'));
       return;
     }
 
@@ -46,7 +47,7 @@ export default function PasteTokenScreen({ navigation }) {
     }
 
     Alert.alert(
-      'Scheduled',
+      t('scheduled'),
       `Next TOK set for ${nextDateLabel}\nVehicle: ${vehicleType} (${intervalDays} days)\nToken: ${parsed.token || 'N/A'}`
     );
     navigation.goBack();
@@ -54,21 +55,21 @@ export default function PasteTokenScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Paste your 9771 token message</Text>
-      <Text style={styles.helper}>Select vehicle type then paste the SMS</Text>
+      <Text style={styles.title}>{t('pasteTitle')}</Text>
+      <Text style={styles.helper}>{t('pasteHelper')}</Text>
 
       <View style={styles.vehicleRow}>
         <TouchableOpacity
           style={[styles.vehicleBtn, vehicleType === 'Bike' && styles.vehicleBtnActive]}
           onPress={() => setVehicleType('Bike')}
         >
-          <Text style={styles.vehicleText}>Bike / Rickshaw (7 days)</Text>
+          <Text style={styles.vehicleText}>{t('bike')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.vehicleBtn, vehicleType === 'Car' && styles.vehicleBtnActive]}
           onPress={() => setVehicleType('Car')}
         >
-          <Text style={styles.vehicleText}>Car ≤800cc (10 days)</Text>
+          <Text style={styles.vehicleText}>{t('car')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -80,7 +81,7 @@ export default function PasteTokenScreen({ navigation }) {
         onChangeText={setSms}
       />
       <TouchableOpacity style={styles.btn} onPress={parseAndSchedule}>
-        <Text style={styles.btnText}>Schedule Next TOK</Text>
+        <Text style={styles.btnText}>{t('scheduleBtn')}</Text>
       </TouchableOpacity>
     </View>
   );

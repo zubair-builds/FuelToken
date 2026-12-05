@@ -2,15 +2,16 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
+import { t } from '../utils/i18n';
 
 export default function HistoryScreen() {
   const [history, setHistory] = useState([]);
 
   const loadHistory = async () => {
-    const data = await AsyncStorage.getItem('history');
-    if (data) {
-      setHistory(JSON.parse(data));
-    } else {
+    try {
+      const data = await AsyncStorage.getItem('history');
+      setHistory(data ? JSON.parse(data) : []);
+    } catch (e) {
       setHistory([]);
     }
   };
@@ -31,9 +32,9 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>History</Text>
+      <Text style={styles.title}>{t('history')}</Text>
       {history.length === 0 ? (
-        <Text style={styles.empty}>No history yet</Text>
+        <Text style={styles.empty}>{t('historyEmpty')}</Text>
       ) : (
         <FlatList data={history} keyExtractor={(item, i) => i.toString()} renderItem={renderItem} />
       )}

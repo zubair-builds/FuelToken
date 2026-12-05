@@ -3,6 +3,8 @@
 React Native (Expo) MVP for auto-scheduling, auto-sending, and auto-reminding the next 9771 TOK SMS for Pakistan fuel subsidy.
 
 ## Features (Phase 1)
+- Onboarding screen
+- Bilingual UI text (English + Urdu)
 - Paste 9771 token SMS → auto-detect expiry (Urdu SMS parser)
 - Vehicle type selection (Bike = 7 days, Car = 10 days)
 - Auto-schedule next TOK (expiry + 1 min)
@@ -12,6 +14,7 @@ React Native (Expo) MVP for auto-scheduling, auto-sending, and auto-reminding th
 - Status tracking (Pending / Sent / Failed)
 - History log
 - Edit date anytime
+- Better error handling
 - Local storage only (AsyncStorage)
 
 ## Setup
