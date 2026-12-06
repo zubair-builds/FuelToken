@@ -1,13 +1,13 @@
 # Fuel Subsidy SMS
 
-React Native (Expo) app that automatically schedules and reminds you to send the next **TOK** SMS to **9771** for Pakistan’s fuel subsidy scheme.
+React Native (Expo) app that schedules **SMS Reminders** for the next **TOK** SMS to **9771** for Pakistan’s fuel subsidy scheme.
 
 ## Features
 
 - Paste last 9771 token SMS → auto-detect expiry time
 - Vehicle type selection (Bike/Rickshaw = 7 days, Car = 10 days)
 - Auto-schedule next TOK (expiry + 1 minute)
-- Optional Reminder notifications
+- SMS Reminders when the next TOK is due
 - One-tap SMS send via expo-sms (no special permissions)
 - Status tracking (Pending / Sent / Failed)
 - History log
