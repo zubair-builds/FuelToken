@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="logo">
+    <!-- Subsidy: thick green crescent swoosh, left side → under the pump. Behind the body. -->
+    <path d="M 272 440
+             C 228 490, 198 580, 228 670
+             C 258 760, 360 828, 500 842"
+          fill="none" stroke="#20C779" stroke-width="88"
+          stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Fuel: navy rounded-rectangle pump body + white display -->
+    <rect x="300" y="230" width="380" height="500" rx="86" fill="#104B85"/>
+    <!-- Display is inset more on the right so the hose can start in the navy frame. -->
+    <rect x="348" y="278" width="252" height="128" rx="20" fill="#FFFFFF"/>
+
+    <!-- Fuel: hose rises from the top-right, curves right, ends in a downward nozzle.
+         Starts in the navy frame (not the display) so the cap is hidden. -->
+    <path d="M 656 300
+             C 670 200, 760 148, 850 168
+             C 922 186, 948 250, 926 328"
+          fill="none" stroke="#104B85" stroke-width="62"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Nozzle tip, hanging down from the hose end -->
+    <rect x="900" y="316" width="40" height="84" rx="20" fill="#104B85"
+          transform="rotate(10 920 358)"/>
+    <!-- Droplet hanging just below the nozzle tip -->
+    <path d="M 912 420
+             C 912 420, 878 472, 878 504
+             C 878 530, 894 548, 912 548
+             C 930 548, 946 530, 946 504
+             C 946 472, 912 420, 912 420 Z"
+          fill="#104B85"/>
+
+    <!-- Reminder: bell overlapping the lower-right corner; waves stay in open space. -->
+    <g transform="translate(722 736)">
+      <path d="M -96 -6 C -114 10, -114 42, -96 58"
+            fill="none" stroke="#104B85" stroke-width="18" stroke-linecap="round"/>
+      <path d="M -124 -28 C -154 0, -154 56, -124 84"
+            fill="none" stroke="#104B85" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 96 -6 C 114 10, 114 42, 96 58"
+            fill="none" stroke="#104B85" stroke-width="18" stroke-linecap="round"/>
+      <path d="M 124 -28 C 154 0, 154 56, 124 84"
+            fill="none" stroke="#104B85" stroke-width="18" stroke-linecap="round"/>
+      <!-- Yoke -->
+      <rect x="-14" y="-128" width="28" height="28" rx="12" fill="#104B85"/>
+      <!-- Bell body: narrow dome, gentle flare, clearly a bell -->
+      <path d="M -48 -14
+               C -48 -108, 48 -108, 48 -14
+               L 54 32
+               C 62 60, 36 76, 0 76
+               C -36 76, -62 60, -54 32
+               Z"
+            fill="#104B85"/>
+      <circle cx="0" cy="96" r="16" fill="#104B85"/>
+    </g>
+  </g>
+</svg>
